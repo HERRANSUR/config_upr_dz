@@ -51,6 +51,113 @@
 - `test_unknown_constant_raises_error` — проверка выброса ошибки `ConfigSyntaxError` при обращении к необъявленной константе.
 - `test_invalid_syntax_raises_error` — проверка выброса ошибки `ConfigSyntaxError` при нарушении синтаксиса.
 
-### Запуск тестов
+
+
+
+## 6. Сценарии запуска
+
+### Запуск модульных тестов
+Краткий запуск всех тестов:
 ```bash
 pytest
+```
+Подробный вывод с названиями и статусом каждого теста:
+```bash
+pytest -v
+```
+Запуск одного конкретного теста (например, проверки констант):
+```bash
+pytest -v -k test_constants_declaration_and_usage
+```
+
+### Запуск готовых примеров конфигураций (PowerShell)
+Конфигурация веб-сервера:
+```powershell
+Get-Content examples\server.conf | .\run.bat -o server.toml
+```
+Конфигурация игровой сессии:
+```powershell
+Get-Content examples\game.conf | .\run.bat -o game.toml
+```
+Конфигурация базы данных:
+```powershell
+Get-Content examples\database.conf | .\run.bat -o database.toml
+```
+
+### Ручной ввод конфигурации из командной строки
+1. Запустите утилиту с указанием выходного файла:
+```powershell
+.\run.bat -o result.toml
+```
+2. Введите или вставьте текст конфигурации в терминал.
+3. Завершите ввод нажатием `Enter` → `Ctrl + Z` → `Enter` (в Windows). Результат сохранится в `result.toml`.
+
+## 7. Примеры конфигураций из разных предметных областей
+
+### Пример 1: Конфигурация веб-сервера (`examples/server.conf`)
+Входной текст:
+```text
+// Настройки HTTP-сервера
+global default_port = 0x1F90;
+
+struct {
+    server = struct {
+        host = q(127.0.0.1),
+        port = ![default_port],
+        workers = 0x04,
+    },
+}
+```
+Результат (TOML):
+```toml
+[server]
+host = "127.0.0.1"
+port = 8080
+workers = 4
+```
+
+### Пример 2: Конфигурация игровой сессии (`examples/game.conf`)
+Входной текст:
+```text
+<# Параметры игровой сессии #>
+global max_players = 0x10;
+
+struct {
+    game = struct {
+        map = q(de_dust2),
+        players = ![max_players],
+        round_time = 0x78,
+    },
+}
+```
+Результат (TOML):
+```toml
+[game]
+map = "de_dust2"
+players = 16
+round_time = 120
+```
+
+### Пример 3: Конфигурация базы данных (`examples/database.conf`)
+Входной текст:
+```text
+// Конфигурация подключения к БД
+global db_user = q(admin);
+
+struct {
+    database = struct {
+        engine = q(PostgreSQL),
+        user = ![db_user],
+        port = 0x1538,
+        pool_size = 0x0A,
+    },
+}
+```
+Результат (TOML):
+```toml
+[database]
+engine = "PostgreSQL"
+user = "admin"
+port = 5432
+pool_size = 10
+```
